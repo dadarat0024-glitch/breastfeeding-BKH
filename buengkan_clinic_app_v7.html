@@ -1,0 +1,524 @@
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1a3a6b;--navy2:#2153a0;--navy3:#3b6fc4;--navy-light:#e8f0fb;
+  --gold:#e8a800;--gold2:#f5c842;--gold3:#ffe178;--gold-light:#fffbea;
+  --pink1:#fce4ec;--pink2:#f48fb1;--pink3:#e91e8c;--pink-soft:#fff0f5;
+  --white:#ffffff;--gray1:#f4f6fb;--gray2:#e2e8f4;
+  --text1:#1a2a45;--text2:#3d5075;--text3:#7a90b0;
+}
+body{font-family:var(--font-sans,'Segoe UI',sans-serif);color:var(--text1);background:transparent}
+.app{border-radius:14px;overflow:hidden;border:1.5px solid var(--navy2)}
+
+/* ===== HERO HEADER ===== */
+.hero{position:relative;overflow:hidden;min-height:160px;display:flex;align-items:center}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%}
+.hero-content{position:relative;z-index:2;padding:20px 22px;flex:1;display:flex;align-items:center;gap:18px}
+.hero-illus{flex-shrink:0;width:120px;height:120px}
+.hero-text{flex:1}
+.clinic-name{font-size:30px;font-weight:900;line-height:1.15;letter-spacing:-0.5px;
+  color:#1a3a8f;
+  text-shadow:0 1px 0 rgba(255,255,255,0.8),0 2px 8px rgba(26,58,143,0.15);
+  font-family:'Georgia',var(--font-serif),serif;
+}
+.clinic-name span{color:#c8006e;font-style:italic}
+.clinic-sub{font-size:12px;color:#5a6a8a;margin-top:5px;font-weight:500;letter-spacing:.3px}
+
+.nav{display:flex;background:var(--navy2);border-bottom:2px solid var(--gold);overflow-x:auto}
+.nav-btn{padding:11px 14px;font-size:13px;background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap;color:#fff;font-family:inherit;transition:background .15s;font-weight:400}
+.nav-btn:hover{background:rgba(255,255,255,0.1)}
+.nav-btn.active{border-bottom-color:var(--gold);font-weight:500;background:rgba(255,255,255,0.12)}
+.page{padding:16px;display:none;background:var(--gray1)}
+.page.active{display:block}
+.section{background:var(--white);border:1px solid var(--gray2);border-radius:10px;padding:14px;margin-bottom:12px}
+.section-title{font-size:13px;font-weight:500;color:var(--navy2);border-left:3px solid var(--gold);padding-left:8px;margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.form-group input,.form-group select,.form-group textarea{padding:8px 10px;border:1px solid var(--gray2);border-radius:7px;font-size:13px;background:var(--white);color:var(--text1);font-family:inherit;width:100%;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--navy3);box-shadow:0 0 0 3px rgba(59,111,196,0.1)}
+.form-group textarea{resize:vertical;min-height:58px}
+.checkbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cb-item{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;padding:5px 8px;border-radius:6px;border:1px solid var(--gray2);background:var(--gray1);transition:all .15s}
+.cb-item:has(input:checked){background:var(--navy-light);border-color:var(--navy3);color:var(--navy)}
+.cb-item input{width:14px;height:14px;accent-color:var(--navy2);cursor:pointer;flex-shrink:0}
+.radio-row{display:flex;gap:8px;flex-wrap:wrap}
+.rb-item{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;padding:6px 14px;border-radius:20px;border:1px solid var(--gray2);background:var(--gray1);transition:all .15s;color:var(--text1)}
+.rb-item:has(input:checked){background:var(--navy);color:#fff;border-color:var(--navy)}
+.rb-item input{display:none}
+.btn-primary{background:var(--navy2);color:#fff;border:none;padding:11px 20px;border-radius:8px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:500;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary:hover{background:var(--navy)}
+.btn-secondary{background:var(--white);color:var(--text1);border:1px solid var(--gray2);padding:8px 14px;border-radius:7px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-secondary:hover{border-color:var(--navy3);color:var(--navy2)}
+.btn-gold{background:var(--gold);color:var(--navy);border:none;padding:9px 16px;border-radius:7px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500}
+.btn-gold:hover{background:var(--gold2)}
+.btn-danger{background:#fff0f0;color:#a32d2d;border:1px solid #f09595;padding:5px 10px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit}
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:3px 9px;border-radius:20px;margin:2px;font-weight:500}
+.badge-navy{background:var(--navy-light);color:var(--navy)}
+.badge-gold{background:var(--gold3);color:#7a5500}
+.badge-green{background:#eaf3de;color:#27500a}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat-card{background:var(--white);border:1px solid var(--gray2);border-radius:10px;padding:14px;text-align:center;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gold)}
+.stat-num{font-size:26px;font-weight:500;color:var(--navy)}
+.stat-label{font-size:11px;color:var(--text3);margin-top:3px}
+.search-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:160px;padding:8px 12px;border:1px solid var(--gray2);border-radius:7px;font-size:13px;background:var(--white);color:var(--text1);font-family:inherit}
+.record-list{display:flex;flex-direction:column;gap:8px}
+.record-item{background:var(--white);border:1px solid var(--gray2);border-radius:10px;padding:12px;cursor:pointer;transition:all .15s;border-left:3px solid var(--navy2)}
+.record-item:hover{border-color:var(--navy3);box-shadow:0 2px 8px rgba(26,58,107,.08)}
+.record-name{font-size:14px;font-weight:500;color:var(--navy)}
+.record-meta{font-size:12px;color:var(--text3);margin-top:3px}
+.bar-row{margin-bottom:10px}
+.bar-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.bar-track{height:8px;background:var(--gray2);border-radius:4px;overflow:hidden}
+.bar-fill{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--navy2),var(--navy3))}
+.bar-fill.gold{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.visit-box{border:1px solid var(--gray2);border-radius:8px;padding:10px;margin-bottom:8px;background:var(--gold-light)}
+.visit-num{font-size:12px;font-weight:500;color:var(--navy2);margin-bottom:8px}
+.mini-input{width:100%;padding:6px 9px;border:1px solid var(--gray2);border-radius:6px;font-size:13px;background:var(--white);color:var(--text1);font-family:inherit;margin-top:4px}
+.mini-label{font-size:11px;color:var(--text3);margin-top:6px;display:block}
+.toast{position:absolute;top:12px;right:12px;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;display:none;z-index:99;border-left:3px solid var(--gold)}
+.report-section{background:var(--white);border:1px solid var(--gray2);border-radius:10px;padding:16px;margin-bottom:12px}
+.report-title{font-size:14px;font-weight:500;color:var(--navy);margin-bottom:12px}
+.report-table{width:100%;border-collapse:collapse;font-size:13px}
+.report-table th{background:var(--navy2);color:#fff;padding:8px 10px;text-align:left;font-weight:500}
+.report-table td{padding:8px 10px;border-bottom:1px solid var(--gray2);color:var(--text1)}
+.report-table tr:nth-child(even) td{background:var(--gray1)}
+.report-table tr:last-child td{border-bottom:none}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filter-row select,.filter-row input[type=date]{padding:7px 10px;border:1px solid var(--gray2);border-radius:7px;font-size:13px;background:var(--white);color:var(--text1);font-family:inherit}
+.export-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.divider{height:1px;background:var(--gray2);margin:10px 0}
+.addr-highlight{background:var(--gold-light);border:1px solid var(--gold2);border-radius:8px;padding:10px 12px;margin-top:6px;font-size:13px;color:var(--text2);line-height:1.7}
+.latch-wrap{display:flex;align-items:center;gap:10px;margin-top:4px}
+.latch-wrap input[type=number]{width:90px;padding:9px 12px;border:1.5px solid var(--gray2);border-radius:8px;font-size:20px;font-weight:500;color:var(--navy);text-align:center;background:var(--white);font-family:inherit}
+.latch-wrap input[type=number]:focus{outline:none;border-color:var(--navy3);box-shadow:0 0 0 3px rgba(59,111,196,0.1)}
+.latch-hint{font-size:12px;color:var(--text3);line-height:1.5}
+</style>
+
+<div class="app" style="position:relative">
+<div id="toast" class="toast"></div>
+
+<!-- ===== HERO HEADER ===== -->
+<div class="hero">
+  <!-- SVG background: pink-yellow gradient + decorative shapes -->
+  <svg class="hero-bg" viewBox="0 0 680 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff0f8"/>
+        <stop offset="50%" stop-color="#fff8e8"/>
+        <stop offset="100%" stop-color="#fce4ec"/>
+      </linearGradient>
+      <linearGradient id="circle1g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f9a8d4" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#fde68a" stop-opacity="0.3"/>
+      </linearGradient>
+    </defs>
+    <rect width="680" height="160" fill="url(#hbg)"/>
+    <!-- decorative blobs -->
+    <ellipse cx="600" cy="30" rx="90" ry="70" fill="#fce4ec" opacity="0.6"/>
+    <ellipse cx="640" cy="130" rx="70" ry="55" fill="#fde68a" opacity="0.5"/>
+    <ellipse cx="500" cy="10" rx="50" ry="40" fill="#f9a8d4" opacity="0.3"/>
+    <circle cx="30" cy="140" r="45" fill="#fde68a" opacity="0.3"/>
+    <circle cx="10" cy="20" r="30" fill="#fce4ec" opacity="0.4"/>
+    <!-- small hearts -->
+    <g opacity="0.25" fill="#e91e8c">
+      <path d="M455 28 c0-4 6-4 6 0 0 3-6 7-6 7 s-6-4-6-7 c0-4 6-4 6 0z"/>
+      <path d="M475 55 c0-3 4-3 4 0 0 2-4 5-4 5 s-4-3-4-5 c0-3 4-3 4 0z"/>
+      <path d="M430 70 c0-3 4-3 4 0 0 2-4 5-4 5 s-4-3-4-5 c0-3 4-3 4 0z"/>
+    </g>
+    <!-- stars/sparkles -->
+    <g opacity="0.3" stroke="#f5c842" stroke-width="1.5" fill="none">
+      <line x1="390" y1="20" x2="390" y2="30"/><line x1="385" y1="25" x2="395" y2="25"/>
+      <line x1="420" y1="50" x2="420" y2="57"/><line x1="416.5" y1="53.5" x2="423.5" y2="53.5"/>
+    </g>
+  </svg>
+
+  <!-- Mother & baby illustration (SVG) -->
+  <div class="hero-illus" style="margin-left:10px">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <!-- glow circle -->
+      <circle cx="60" cy="60" r="54" fill="#fce4ec" opacity="0.5"/>
+      <circle cx="60" cy="60" r="44" fill="#fff0f8" opacity="0.7"/>
+
+      <!-- Mother body -->
+      <ellipse cx="55" cy="88" rx="22" ry="26" fill="#f48fb1" opacity="0.85"/>
+      <!-- Mother dress detail -->
+      <ellipse cx="55" cy="95" rx="20" ry="18" fill="#fce4ec" opacity="0.6"/>
+
+      <!-- Mother neck -->
+      <rect x="51" y="56" width="8" height="12" rx="4" fill="#f9c5a0"/>
+
+      <!-- Mother head -->
+      <ellipse cx="55" cy="48" rx="16" ry="18" fill="#f9c5a0"/>
+
+      <!-- Mother hair -->
+      <ellipse cx="55" cy="36" rx="16" ry="10" fill="#8b4513"/>
+      <ellipse cx="40" cy="46" rx="7" ry="12" fill="#8b4513"/>
+      <ellipse cx="70" cy="46" rx="7" ry="12" fill="#8b4513"/>
+
+      <!-- Mother eye -->
+      <ellipse cx="50" cy="48" rx="2" ry="2.5" fill="#3d2600"/>
+      <ellipse cx="60" cy="48" rx="2" ry="2.5" fill="#3d2600"/>
+      <!-- smile -->
+      <path d="M49 55 Q55 60 61 55" stroke="#c2614a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+      <!-- Mother arms holding baby -->
+      <path d="M33 80 Q25 85 28 100 Q35 108 50 105" stroke="#f48fb1" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M77 80 Q85 85 82 100 Q75 108 60 105" stroke="#f48fb1" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+      <!-- Baby body -->
+      <ellipse cx="55" cy="100" rx="14" ry="11" fill="#ffe0b2"/>
+      <!-- Baby blanket -->
+      <ellipse cx="55" cy="104" rx="16" ry="9" fill="#fde68a" opacity="0.9"/>
+
+      <!-- Baby head -->
+      <circle cx="55" cy="88" r="11" fill="#ffe0b2"/>
+      <!-- Baby hair -->
+      <ellipse cx="55" cy="79" rx="8" ry="5" fill="#c8a26a" opacity="0.7"/>
+
+      <!-- Baby eye -->
+      <ellipse cx="51" cy="88" rx="1.5" ry="1.8" fill="#3d2600"/>
+      <ellipse cx="59" cy="88" rx="1.5" ry="1.8" fill="#3d2600"/>
+      <!-- baby smile -->
+      <path d="M51 93 Q55 96 59 93" stroke="#c2614a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+
+      <!-- heart above -->
+      <g fill="#e91e8c" opacity="0.8">
+        <path d="M80 22 c0-5 8-5 8 0 0 4-8 9-8 9 s-8-5-8-9 c0-5 8-5 8 0z"/>
+      </g>
+      <g fill="#f5c842" opacity="0.7">
+        <path d="M25 30 c0-3 5-3 5 0 0 2-5 5-5 5 s-5-3-5-5 c0-3 5-3 5 0z"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Text -->
+  <div class="hero-text">
+    <div class="clinic-name">คลินิก<span>นมแม่</span><br>รพ.บึงกาฬ</div>
+    <div class="clinic-sub">ระบบบันทึกข้อมูลผู้รับบริการและการให้คำปรึกษา</div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+      <span style="background:#fce4ec;color:#c8006e;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500">♥ เลี้ยงลูกด้วยนมแม่</span>
+      <span style="background:#fff9c4;color:#7a5500;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500">★ โรงพยาบาลบึงกาฬ</span>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('form')">✦ บันทึกใหม่</button>
+  <button class="nav-btn" onclick="showPage('list')">☰ รายการทั้งหมด</button>
+  <button class="nav-btn" onclick="showPage('report')">◈ รายงาน</button>
+  <button class="nav-btn" onclick="showPage('stats')">◉ สรุปสถิติ</button>
+  <button class="nav-btn" onclick="showPage('export')">↓ ส่งออกข้อมูล</button>
+</div>
+
+<!-- FORM -->
+<div id="page-form" class="page active">
+<div class="section">
+  <div class="section-title">ข้อมูลผู้รับบริการ</div>
+  <div class="radio-row" style="margin-bottom:12px">
+    <label class="rb-item"><input type="radio" name="pt_type" value="new" checked>รายใหม่</label>
+    <label class="rb-item"><input type="radio" name="pt_type" value="old">รายเก่า</label>
+  </div>
+  <div class="form-grid">
+    <div class="form-group" style="grid-column:1/-1"><label>ชื่อ-นามสกุล มารดา *</label><input type="text" id="f_name" placeholder="นางสาวสมใจ ใจดี"></div>
+    <div class="form-group"><label>เบอร์โทรศัพท์</label><input type="tel" id="f_phone" placeholder="08x-xxx-xxxx"></div>
+    <div class="form-group"><label>วันที่รับบริการ</label><input type="date" id="f_sdate"></div>
+    <div class="form-group"><label>HN</label><input type="text" id="f_hn" placeholder="HN"></div>
+    <div class="form-group"><label>AN</label><input type="text" id="f_an" placeholder="AN"></div>
+    <div class="form-group"><label>วันที่คลอด</label><input type="date" id="f_duedate"></div>
+  </div>
+  <div class="divider"></div>
+  <div style="font-size:11px;color:var(--text3);font-weight:500;letter-spacing:.4px;margin-bottom:8px">ประเภทบริการ</div>
+  <div class="checkbox-grid">
+    <label class="cb-item"><input type="checkbox" id="st_pp">PP</label>
+    <label class="cb-item"><input type="checkbox" id="st_nicu">NICU</label>
+    <label class="cb-item"><input type="checkbox" id="st_vip">VIP</label>
+    <label class="cb-item"><input type="checkbox" id="st_opd">OPD</label>
+    <label class="cb-item"><input type="checkbox" id="st_he_ind">HE รายบุคคล</label>
+    <label class="cb-item"><input type="checkbox" id="st_he_grp">HE กลุ่ม</label>
+  </div>
+</div>
+<div class="section">
+  <div class="section-title">ที่อยู่ผู้รับบริการ</div>
+  <div class="form-grid">
+    <div class="form-group" style="grid-column:1/-1"><label>บ้านเลขที่ / หมู่ / ซอย / ถนน</label><input type="text" id="f_addr_no" placeholder="เช่น 123 ม.4 ถ.บึงกาฬ-เซกา"></div>
+    <div class="form-group"><label>หมู่บ้าน / ชุมชน</label><input type="text" id="f_addr_village" placeholder="หมู่บ้าน / ชุมชน"></div>
+    <div class="form-group"><label>ตำบล / แขวง</label><input type="text" id="f_addr_tambon" placeholder="ตำบล"></div>
+    <div class="form-group"><label>อำเภอ / เขต</label><input type="text" id="f_addr_amphoe" placeholder="อำเภอ"></div>
+    <div class="form-group"><label>จังหวัด</label>
+      <select id="f_addr_province">
+        <option value="">— เลือกจังหวัด —</option>
+        <option selected>บึงกาฬ</option><option>หนองคาย</option><option>อุดรธานี</option>
+        <option>สกลนคร</option><option>นครพนม</option><option>มุกดาหาร</option>
+        <option>กรุงเทพมหานคร</option><option>อื่นๆ</option>
+      </select>
+    </div>
+    <div class="form-group"><label>รหัสไปรษณีย์</label><input type="text" id="f_addr_zip" placeholder="38000" maxlength="5"></div>
+  </div>
+  <div id="addr_preview" style="display:none" class="addr-highlight"></div>
+</div>
+<div class="section">
+  <div class="section-title">กิจกรรมการพยาบาล</div>
+  <div class="checkbox-grid">
+    <label class="cb-item"><input type="checkbox" id="act_pump">ปั๊ม/บีบกระตุ้นน้ำนม</label>
+    <label class="cb-item"><input type="checkbox" id="act_msg">นวดเต้านม</label>
+    <label class="cb-item"><input type="checkbox" id="act_latch">สอนเข้าเต้า</label>
+    <label class="cb-item"><input type="checkbox" id="act_know">ให้ความรู้เลี้ยงลูกด้วยนมแม่</label>
+  </div>
+  <div class="form-group" style="margin-top:10px"><label>กิจกรรมอื่นๆ</label><textarea id="act_other" placeholder="ระบุกิจกรรมการพยาบาลอื่นๆ..."></textarea></div>
+</div>
+<div class="section">
+  <div class="section-title">ปัญหาที่พบ</div>
+  <div class="checkbox-grid">
+    <label class="cb-item"><input type="checkbox" id="pr_low">น้ำนมไหลน้อย</label>
+    <label class="cb-item"><input type="checkbox" id="pr_latch">เข้าเต้าไม่ได้</label>
+    <label class="cb-item"><input type="checkbox" id="pr_short">หัวนมสั้น/บอด/บุ๋ม</label>
+    <label class="cb-item"><input type="checkbox" id="pr_crack">หัวนมแตก</label>
+    <label class="cb-item"><input type="checkbox" id="pr_block">ท่อนมอุดตัน</label>
+    <label class="cb-item"><input type="checkbox" id="pr_eng">เต้านมคัด</label>
+    <label class="cb-item"><input type="checkbox" id="pr_nicu">ทารกอยู่ NICU</label>
+    <label class="cb-item"><input type="checkbox" id="pr_sore">เต้านมอักเสบ</label>
+    <label class="cb-item"><input type="checkbox" id="pr_tongue">ทารกมี Tongue tie</label>
+  </div>
+  <div class="form-group" style="margin-top:10px"><label>ปัญหาอื่นๆ</label><textarea id="pr_other" placeholder="ระบุปัญหาอื่นๆ..."></textarea></div>
+</div>
+<div class="section">
+  <div class="section-title">LATCH Score และสถานะนมแม่</div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label>LATCH Score (1–10)</label>
+      <div class="latch-wrap">
+        <input type="number" id="f_latch" min="1" max="10" step="1" placeholder="—" oninput="clampLatch(this)">
+        <span class="latch-hint">กรอกตัวเลข<br>1 – 10</span>
+      </div>
+    </div>
+    <div class="form-group"><label>วันที่ D/C</label><input type="date" id="f_dcdate"></div>
+    <div class="form-group" style="grid-column:1/-1"><label>สถานะ BF ก่อน D/C</label>
+      <select id="f_bfstatus">
+        <option value="">— เลือก —</option>
+        <option>EBF (เลี้ยงลูกด้วยนมแม่อย่างเดียว)</option>
+        <option>MBF (นมแม่เป็นหลัก)</option>
+        <option>PBF (นมแม่บางส่วน)</option>
+        <option>FF (นมผสมอย่างเดียว)</option>
+      </select>
+    </div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-title">ข้อมูลทารก</div>
+  <div class="form-grid">
+    <div class="form-group"><label>ชื่อทารก / HN ทารก</label><input type="text" id="f_baby_hn" placeholder="ด.ช./ด.ญ. / HN"></div>
+    <div class="form-group"><label>AN ทารก</label><input type="text" id="f_baby_an" placeholder="AN ทารก"></div>
+    <div class="form-group" style="grid-column:1/-1"><label>บันทึกทารก</label><textarea id="f_baby_notes" placeholder="น้ำหนักแรกเกิด, ส่งต่อ NICU, ข้อสังเกต..."></textarea></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-title">การเยี่ยมนมแม่</div>
+  <div id="visits_wrap"></div>
+  <button class="btn-secondary" onclick="addVisit()" style="font-size:13px;margin-bottom:8px">+ เพิ่มการเยี่ยม</button>
+</div>
+<button class="btn-primary" onclick="saveRec()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+  บันทึกข้อมูล
+</button>
+<div style="height:16px"></div>
+</div>
+
+<!-- LIST -->
+<div id="page-list" class="page">
+  <div class="search-bar">
+    <input type="text" id="search_q" placeholder="ค้นหาชื่อ, HN, AN, เบอร์โทร, ตำบล, อำเภอ..." oninput="renderList()">
+    <select id="filter_type" onchange="renderList()" style="padding:8px 10px;border:1px solid var(--gray2);border-radius:7px;font-size:13px;background:var(--white);font-family:inherit;color:var(--text1)">
+      <option value="">ทุกประเภท</option><option value="new">รายใหม่</option><option value="old">รายเก่า</option>
+    </select>
+  </div>
+  <div id="list_count" style="font-size:12px;color:var(--text3);margin-bottom:8px"></div>
+  <div id="record_list" class="record-list"></div>
+</div>
+
+<!-- REPORT -->
+<div id="page-report" class="page">
+  <div class="filter-row">
+    <span style="font-size:13px;color:var(--text2)">ช่วงวันที่:</span>
+    <input type="date" id="rpt_from"><span style="font-size:13px;color:var(--text3)">ถึง</span><input type="date" id="rpt_to">
+    <button class="btn-gold" onclick="renderReport()">ดูรายงาน</button>
+    <button class="btn-secondary" onclick="clearRpt()">ล้างตัวกรอง</button>
+  </div>
+  <div class="report-section">
+    <div class="report-title">รายงานผู้รับบริการรายวัน</div>
+    <div id="rpt_daily"></div>
+  </div>
+  <div class="report-section">
+    <div class="report-title">รายการผู้รับบริการ</div>
+    <div style="overflow-x:auto"><table class="report-table">
+      <thead><tr><th>ลำดับ</th><th>วันที่</th><th>ชื่อ-นามสกุล</th><th>HN</th><th>ที่อยู่</th><th>ประเภท</th><th>บริการ</th><th>ปัญหา</th><th>LATCH</th><th>BF Status</th></tr></thead>
+      <tbody id="rpt_tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div id="page-stats" class="page">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="st_total">0</div><div class="stat-label">ทั้งหมด</div></div>
+    <div class="stat-card"><div class="stat-num" id="st_new">0</div><div class="stat-label">รายใหม่</div></div>
+    <div class="stat-card"><div class="stat-num" id="st_old">0</div><div class="stat-label">รายเก่า</div></div>
+    <div class="stat-card"><div class="stat-num" id="st_avg_latch">—</div><div class="stat-label">LATCH เฉลี่ย</div></div>
+  </div>
+  <div class="section"><div class="section-title">ประเภทบริการ</div><div id="st_svc"></div></div>
+  <div class="section"><div class="section-title">ปัญหาที่พบบ่อย</div><div id="st_probs"></div></div>
+  <div class="section"><div class="section-title">กิจกรรมการพยาบาล</div><div id="st_acts"></div></div>
+  <div class="section"><div class="section-title">สถานะ BF ก่อน D/C</div><div id="st_bf"></div></div>
+  <div class="section"><div class="section-title">ผู้รับบริการตามจังหวัด/อำเภอ</div><div id="st_area"></div></div>
+</div>
+
+<!-- EXPORT -->
+<div id="page-export" class="page">
+  <div class="section">
+    <div class="section-title">ส่งออกข้อมูล Excel</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">เลือกช่วงวันที่และรูปแบบที่ต้องการ</p>
+    <div class="form-grid" style="margin-bottom:14px">
+      <div class="form-group"><label>วันที่เริ่มต้น</label><input type="date" id="ex_from"></div>
+      <div class="form-group"><label>วันที่สิ้นสุด</label><input type="date" id="ex_to"></div>
+    </div>
+    <div class="export-row">
+      <button class="btn-gold" onclick="exportExcel('all')">ส่งออกข้อมูลทั้งหมด</button>
+      <button class="btn-secondary" onclick="exportExcel('range')">ส่งออกตามช่วงวันที่</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">ส่งออกรายงานสรุป Excel (2 ชีต)</div>
+    <button class="btn-primary" onclick="exportReport()" style="max-width:260px">ดาวน์โหลดรายงานสรุป (.xlsx)</button>
+  </div>
+  <div class="section">
+    <div class="section-title">ส่งออก CSV</div>
+    <button class="btn-secondary" onclick="exportCSV()">ดาวน์โหลด CSV</button>
+  </div>
+</div>
+</div>
+
+<script>
+let visitC=0,editId=null;
+function init(){
+  document.getElementById('f_sdate').value=new Date().toISOString().split('T')[0];
+  ['f_addr_no','f_addr_village','f_addr_tambon','f_addr_amphoe','f_addr_province','f_addr_zip'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.addEventListener('input',updateAddr);el.addEventListener('change',updateAddr);}
+  });
+}
+function clampLatch(el){if(el.value==='')return;const n=parseInt(el.value);if(isNaN(n))return;if(n<1)el.value=1;if(n>10)el.value=10;}
+function updateAddr(){
+  const parts=[v('f_addr_no'),v('f_addr_village'),v('f_addr_tambon')?'ต.'+v('f_addr_tambon'):'',v('f_addr_amphoe')?'อ.'+v('f_addr_amphoe'):'',v('f_addr_province')?'จ.'+v('f_addr_province'):'',v('f_addr_zip')].filter(Boolean);
+  const box=document.getElementById('addr_preview');
+  if(parts.length){box.style.display='block';box.textContent=parts.join(' ');}else box.style.display='none';
+}
+function v(id){return(document.getElementById(id)||{}).value||'';}
+function showPage(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  ['form','list','report','stats','export'].forEach((n,i)=>{if(n===p)document.querySelectorAll('.nav-btn')[i].classList.add('active');});
+  if(p==='list')renderList();if(p==='stats')renderStats();if(p==='report')renderReport();
+}
+function addVisit(){
+  visitC++;const c=document.getElementById('visits_wrap');const div=document.createElement('div');
+  div.className='visit-box';
+  div.innerHTML=`<div class="visit-num">ครั้งที่ ${visitC}</div><span class="mini-label">หมายเหตุ</span><textarea class="mini-input" id="vn${visitC}" style="min-height:46px" placeholder="บันทึก..."></textarea><span class="mini-label">ผลการเยี่ยม</span><textarea class="mini-input" id="vo${visitC}" style="min-height:46px" placeholder="ผลการเยี่ยม..."></textarea>`;
+  c.appendChild(div);
+}
+const PM={low:'น้ำนมไหลน้อย',latch:'เข้าเต้าไม่ได้',short:'หัวนมสั้น/บอด/บุ๋ม',crack:'หัวนมแตก',block:'ท่อนมอุดตัน',eng:'เต้านมคัด',nicu:'ทารกอยู่ NICU',sore:'เต้านมอักเสบ',tongue:'ทารกมี Tongue tie'};
+const SI=['pp','nicu','vip','opd','he_ind','he_grp'];const SL={pp:'PP',nicu:'NICU',vip:'VIP',opd:'OPD',he_ind:'HE รายบุคคล',he_grp:'HE กลุ่ม'};
+function getLatch(){const val=document.getElementById('f_latch').value;if(!val)return'';const n=parseInt(val);return isNaN(n)?'':Math.min(10,Math.max(1,n));}
+function getForm(){
+  const svc=SI.filter(t=>document.getElementById('st_'+t).checked).map(t=>SL[t]);
+  const acts=[];if(document.getElementById('act_pump').checked)acts.push('ปั๊ม/บีบกระตุ้นน้ำนม');if(document.getElementById('act_msg').checked)acts.push('นวดเต้านม');if(document.getElementById('act_latch').checked)acts.push('สอนเข้าเต้า');if(document.getElementById('act_know').checked)acts.push('ให้ความรู้');
+  const probs=Object.keys(PM).filter(k=>document.getElementById('pr_'+k).checked).map(k=>PM[k]);
+  const visits=[];for(let i=1;i<=visitC;i++){const n=document.getElementById('vn'+i),o=document.getElementById('vo'+i);if(n)visits.push({num:i,notes:n.value,outcome:o?o.value:''});}
+  const addr={no:v('f_addr_no'),village:v('f_addr_village'),tambon:v('f_addr_tambon'),amphoe:v('f_addr_amphoe'),province:v('f_addr_province'),zip:v('f_addr_zip')};
+  return{id:editId||Date.now(),ptType:document.querySelector('input[name="pt_type"]:checked').value,name:v('f_name'),phone:v('f_phone'),sdate:v('f_sdate'),hn:v('f_hn'),an:v('f_an'),duedate:v('f_duedate'),addr,svc,acts,actOther:v('act_other'),probs,probOther:v('pr_other'),latch:getLatch(),bfStatus:v('f_bfstatus'),dcdate:v('f_dcdate'),babyHN:v('f_baby_hn'),babyAN:v('f_baby_an'),babyNotes:v('f_baby_notes'),visits,createdAt:new Date().toISOString()};
+}
+function addrStr(a){if(!a)return'';return[a.no,a.village,a.tambon?'ต.'+a.tambon:'',a.amphoe?'อ.'+a.amphoe:'',a.province?'จ.'+a.province:'',a.zip].filter(Boolean).join(' ');}
+function saveRec(){
+  const d=getForm();if(!d.name.trim()){showToast('กรุณากรอกชื่อ-นามสกุลมารดา');return;}
+  const recs=getRecs();const idx=recs.findIndex(r=>r.id===d.id);if(idx>=0)recs[idx]=d;else recs.push(d);saveRecs(recs);showToast('บันทึกข้อมูลเรียบร้อยแล้ว');resetForm();editId=null;
+}
+function setVal(id,val){const el=document.getElementById(id);if(el)el.value=val||'';}
+function resetForm(){
+  ['f_name','f_phone','f_hn','f_an','f_baby_hn','f_baby_an','f_baby_notes','act_other','pr_other','f_addr_no','f_addr_village','f_addr_tambon','f_addr_amphoe','f_addr_zip','f_latch'].forEach(id=>setVal(id,''));
+  setVal('f_duedate','');setVal('f_dcdate','');setVal('f_bfstatus','');setVal('f_addr_province','บึงกาฬ');
+  document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+  document.querySelector('input[name="pt_type"][value="new"]').checked=true;
+  visitC=0;document.getElementById('visits_wrap').innerHTML='';
+  document.getElementById('f_sdate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('addr_preview').style.display='none';
+}
+function getRecs(){try{return JSON.parse(localStorage.getItem('bk3_recs')||'[]');}catch{return[];}}
+function saveRecs(r){localStorage.setItem('bk3_recs',JSON.stringify(r));}
+function renderList(){
+  const q=(document.getElementById('search_q').value||'').toLowerCase();const ft=document.getElementById('filter_type').value;
+  let recs=getRecs().filter(r=>{const ad=addrStr(r.addr).toLowerCase();const m=r.name.toLowerCase().includes(q)||(r.hn||'').toLowerCase().includes(q)||(r.an||'').toLowerCase().includes(q)||(r.phone||'').includes(q)||ad.includes(q);return m&&(!ft||r.ptType===ft);}).sort((a,b)=>b.id-a.id);
+  document.getElementById('list_count').textContent='พบ '+recs.length+' รายการ';
+  const el=document.getElementById('record_list');
+  if(!recs.length){el.innerHTML='<div style="text-align:center;padding:48px;color:var(--text3)">ยังไม่มีข้อมูล</div>';return;}
+  el.innerHTML=recs.map(r=>{const addr=addrStr(r.addr);return`<div class="record-item" onclick="loadRec(${r.id})"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="record-name">${r.name}</div><div style="display:flex;gap:6px;align-items:center"><span class="badge ${r.ptType==='new'?'badge-green':'badge-gold'}">${r.ptType==='new'?'ใหม่':'เก่า'}</span><button class="btn-danger" onclick="event.stopPropagation();delRec(${r.id})">ลบ</button></div></div><div class="record-meta">${r.sdate||''} ${r.hn?'| HN: '+r.hn:''} ${r.phone?'| '+r.phone:''}</div>${addr?`<div style="font-size:12px;color:var(--text3);margin-top:3px">${addr}</div>`:''}<div style="margin-top:6px">${(r.svc||[]).map(s=>`<span class="badge badge-navy">${s}</span>`).join('')}${(r.probs||[]).slice(0,2).map(p=>`<span class="badge badge-gold">${p}</span>`).join('')}</div></div>`;}).join('');
+}
+function loadRec(id){
+  const r=getRecs().find(x=>x.id===id);if(!r)return;editId=r.id;
+  setVal('f_name',r.name);setVal('f_phone',r.phone);setVal('f_sdate',r.sdate);setVal('f_hn',r.hn);setVal('f_an',r.an);setVal('f_duedate',r.duedate);
+  const a=r.addr||{};setVal('f_addr_no',a.no);setVal('f_addr_village',a.village);setVal('f_addr_tambon',a.tambon);setVal('f_addr_amphoe',a.amphoe);setVal('f_addr_province',a.province);setVal('f_addr_zip',a.zip);updateAddr();
+  document.querySelector('input[name="pt_type"][value="'+(r.ptType||'new')+'"]').checked=true;
+  SI.forEach(t=>{const el=document.getElementById('st_'+t);if(el)el.checked=(r.svc||[]).includes(SL[t]);});
+  document.getElementById('act_pump').checked=(r.acts||[]).includes('ปั๊ม/บีบกระตุ้นน้ำนม');document.getElementById('act_msg').checked=(r.acts||[]).includes('นวดเต้านม');document.getElementById('act_latch').checked=(r.acts||[]).includes('สอนเข้าเต้า');document.getElementById('act_know').checked=(r.acts||[]).includes('ให้ความรู้');
+  setVal('act_other',r.actOther);Object.keys(PM).forEach(k=>{const el=document.getElementById('pr_'+k);if(el)el.checked=(r.probs||[]).includes(PM[k]);});setVal('pr_other',r.probOther);
+  setVal('f_latch',r.latch||'');setVal('f_bfstatus',r.bfStatus);setVal('f_dcdate',r.dcdate);setVal('f_baby_hn',r.babyHN);setVal('f_baby_an',r.babyAN);setVal('f_baby_notes',r.babyNotes);
+  visitC=0;document.getElementById('visits_wrap').innerHTML='';(r.visits||[]).forEach(()=>addVisit());(r.visits||[]).forEach((vx,i)=>{setVal('vn'+(i+1),vx.notes);setVal('vo'+(i+1),vx.outcome);});
+  showPage('form');
+}
+function delRec(id){if(!confirm('ยืนยันการลบข้อมูล?'))return;saveRecs(getRecs().filter(r=>r.id!==id));renderList();}
+function renderReport(){
+  const from=document.getElementById('rpt_from').value,to=document.getElementById('rpt_to').value;
+  let recs=getRecs();if(from)recs=recs.filter(r=>r.sdate&&r.sdate>=from);if(to)recs=recs.filter(r=>r.sdate&&r.sdate<=to);recs.sort((a,b)=>(a.sdate||'').localeCompare(b.sdate||''));
+  const daily={};recs.forEach(r=>{const d=r.sdate||'ไม่ระบุ';daily[d]=(daily[d]||0)+1;});
+  document.getElementById('rpt_daily').innerHTML=Object.entries(daily).length?'<div style="overflow-x:auto"><table class="report-table"><thead><tr><th>วันที่</th><th>จำนวน</th></tr></thead><tbody>'+Object.entries(daily).map(([d,n])=>`<tr><td>${d}</td><td style="font-weight:500;color:var(--navy)">${n} ราย</td></tr>`).join('')+'</tbody></table></div>':'<div style="font-size:13px;color:var(--text3);padding:8px">ไม่มีข้อมูลในช่วงที่เลือก</div>';
+  const tb=document.getElementById('rpt_tbody');if(!recs.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:20px">ไม่มีข้อมูล</td></tr>';return;}
+  tb.innerHTML=recs.map((r,i)=>`<tr><td>${i+1}</td><td>${r.sdate||''}</td><td style="font-weight:500">${r.name}</td><td>${r.hn||''}</td><td style="font-size:12px">${addrStr(r.addr)}</td><td><span class="badge ${r.ptType==='new'?'badge-green':'badge-gold'}">${r.ptType==='new'?'ใหม่':'เก่า'}</span></td><td style="font-size:12px">${(r.svc||[]).join(', ')}</td><td style="font-size:12px">${(r.probs||[]).join(', ')}</td><td style="text-align:center;font-weight:500;color:var(--navy)">${r.latch||''}</td><td style="font-size:12px">${r.bfStatus||''}</td></tr>`).join('');
+}
+function clearRpt(){document.getElementById('rpt_from').value='';document.getElementById('rpt_to').value='';renderReport();}
+function renderStats(){
+  const recs=getRecs();document.getElementById('st_total').textContent=recs.length;document.getElementById('st_new').textContent=recs.filter(r=>r.ptType==='new').length;document.getElementById('st_old').textContent=recs.filter(r=>r.ptType==='old').length;
+  const ls=recs.filter(r=>r.latch!==''&&r.latch!==undefined).map(r=>Number(r.latch));document.getElementById('st_avg_latch').textContent=ls.length?(ls.reduce((a,b)=>a+b,0)/ls.length).toFixed(1):'—';
+  function bar(obj,total,gold){return Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,vl])=>{const p=total?Math.round(vl/total*100):0;return`<div class="bar-row"><div class="bar-label"><span>${k}</span><span style="color:var(--text3)">${vl} (${p}%)</span></div><div class="bar-track"><div class="bar-fill${gold?' gold':''}" style="width:${p}%"></div></div></div>`;}).join('')||'<div style="font-size:13px;color:var(--text3)">ยังไม่มีข้อมูล</div>';}
+  const sc={},pc={},ac={},bc={},arc={};
+  recs.forEach(r=>{(r.svc||[]).forEach(s=>{sc[s]=(sc[s]||0)+1;});(r.probs||[]).forEach(p=>{pc[p]=(pc[p]||0)+1;});(r.acts||[]).forEach(a=>{ac[a]=(ac[a]||0)+1;});if(r.bfStatus)bc[r.bfStatus]=(bc[r.bfStatus]||0)+1;const akey=r.addr&&r.addr.amphoe?'อ.'+r.addr.amphoe+(r.addr.province?' จ.'+r.addr.province:''):(r.addr&&r.addr.province?'จ.'+r.addr.province:'ไม่ระบุ');arc[akey]=(arc[akey]||0)+1;});
+  document.getElementById('st_svc').innerHTML=bar(sc,recs.length,true);document.getElementById('st_probs').innerHTML=bar(pc,recs.length,false);document.getElementById('st_acts').innerHTML=bar(ac,recs.length,true);document.getElementById('st_bf').innerHTML=bar(bc,recs.length,false);document.getElementById('st_area').innerHTML=bar(arc,recs.length,true);
+}
+const HDR=['ลำดับ','ประเภท','ชื่อ-นามสกุล','เบอร์โทร','วันที่รับบริการ','HN','AN','วันที่คลอด','บ้านเลขที่/ถนน','หมู่บ้าน','ตำบล','อำเภอ','จังหวัด','รหัสไปรษณีย์','ที่อยู่เต็ม','ประเภทบริการ','กิจกรรม','กิจกรรมอื่นๆ','ปัญหาที่พบ','ปัญหาอื่นๆ','LATCH Score','สถานะ BF','วันที่ D/C','HN ทารก','AN ทารก','บันทึกทารก','การเยี่ยม'];
+const WCH=[5,8,20,14,14,10,10,12,20,15,12,12,12,8,35,18,25,15,25,15,8,20,12,14,12,20,30];
+function getRows(recs){return recs.map((r,i)=>{const a=r.addr||{};return[i+1,r.ptType==='new'?'ใหม่':'เก่า',r.name,r.phone||'',r.sdate||'',r.hn||'',r.an||'',r.duedate||'',a.no||'',a.village||'',a.tambon||'',a.amphoe||'',a.province||'',a.zip||'',addrStr(r.addr),(r.svc||[]).join(', '),(r.acts||[]).join(', '),r.actOther||'',(r.probs||[]).join(', '),r.probOther||'',r.latch||'',r.bfStatus||'',r.dcdate||'',r.babyHN||'',r.babyAN||'',r.babyNotes||'',(r.visits||[]).map(vx=>'ครั้งที่'+vx.num+': '+vx.notes).join(' | ')];});}
+function exportExcel(mode){
+  if(typeof XLSX==='undefined'){showToast('XLSX ยังโหลดไม่เสร็จ');return;}
+  let recs=getRecs();if(mode==='range'){const f=document.getElementById('ex_from').value,t=document.getElementById('ex_to').value;if(f)recs=recs.filter(r=>r.sdate&&r.sdate>=f);if(t)recs=recs.filter(r=>r.sdate&&r.sdate<=t);}
+  if(!recs.length){showToast('ไม่มีข้อมูลสำหรับส่งออก');return;}
+  const ws=XLSX.utils.aoa_to_sheet([HDR,...getRows(recs)]);ws['!cols']=WCH.map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ข้อมูลผู้รับบริการ');XLSX.writeFile(wb,'clinic_bf_'+new Date().toISOString().slice(0,10)+'.xlsx');showToast('ส่งออก Excel เรียบร้อย ('+recs.length+' รายการ)');
+}
+function exportReport(){
+  if(typeof XLSX==='undefined'){showToast('XLSX ยังโหลดไม่เสร็จ');return;}
+  const recs=getRecs();if(!recs.length){showToast('ไม่มีข้อมูล');return;}
+  const ws1=XLSX.utils.aoa_to_sheet([HDR,...getRows(recs)]);ws1['!cols']=WCH.map(w=>({wch:w}));
+  const sc={},pc={},ac={},bc={};recs.forEach(r=>{(r.svc||[]).forEach(s=>{sc[s]=(sc[s]||0)+1;});(r.probs||[]).forEach(p=>{pc[p]=(pc[p]||0)+1;});(r.acts||[]).forEach(a=>{ac[a]=(ac[a]||0)+1;});if(r.bfStatus)bc[r.bfStatus]=(bc[r.bfStatus]||0)+1;});
+  const ls=recs.filter(r=>r.latch!==''&&r.latch!==undefined).map(r=>Number(r.latch));
+  const sd=[['คลินิกนมแม่ รพ.บึงกาฬ — สรุปสถิติ'],[''],['ผู้รับบริการทั้งหมด',recs.length],['รายใหม่',recs.filter(r=>r.ptType==='new').length],['รายเก่า',recs.filter(r=>r.ptType==='old').length],['LATCH Score เฉลี่ย',ls.length?(ls.reduce((a,b)=>a+b,0)/ls.length).toFixed(1):'-'],[''],['ประเภทบริการ','จำนวน'],...Object.entries(sc).sort((a,b)=>b[1]-a[1]),[''],['ปัญหาที่พบ','จำนวน'],...Object.entries(pc).sort((a,b)=>b[1]-a[1]),[''],['กิจกรรมการพยาบาล','จำนวน'],...Object.entries(ac).sort((a,b)=>b[1]-a[1]),[''],['สถานะ BF','จำนวน'],...Object.entries(bc)];
+  const ws2=XLSX.utils.aoa_to_sheet(sd);ws2['!cols']=[{wch:32},{wch:12}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws1,'ข้อมูลรายบุคคล');XLSX.utils.book_append_sheet(wb,ws2,'สรุปสถิติ');XLSX.writeFile(wb,'clinic_report_'+new Date().toISOString().slice(0,10)+'.xlsx');showToast('ส่งออกรายงานสรุปเรียบร้อย');
+}
+function exportCSV(){
+  const recs=getRecs();if(!recs.length){showToast('ไม่มีข้อมูล');return;}
+  const h=['ลำดับ','ประเภท','ชื่อ-นามสกุล','เบอร์โทร','วันที่รับบริการ','HN','AN','ที่อยู่เต็ม','ตำบล','อำเภอ','จังหวัด','LATCH','สถานะ BF'];
+  const rows=recs.map((r,i)=>{const a=r.addr||{};return[i+1,r.ptType==='new'?'ใหม่':'เก่า',r.name,r.phone||'',r.sdate||'',r.hn||'',r.an||'',addrStr(r.addr),a.tambon||'',a.amphoe||'',a.province||'',r.latch||'',r.bfStatus||''].map(vx=>'"'+(vx||'').toString().replace(/"/g,'""')+'"');});
+  const csv='\uFEFF'+[h.map(x=>'"'+x+'"'),...rows].map(row=>row.join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='clinic_'+new Date().toISOString().slice(0,10)+'.csv';a.click();showToast('ส่งออก CSV เรียบร้อย');
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2800);}
+init();
+</script>
